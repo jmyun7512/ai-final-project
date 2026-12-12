@@ -7,6 +7,7 @@
 처리 규칙은 README.md 「내가 정한 처리 규칙」을 보세요.
 """
 import csv
+import os
 
 import config
 
@@ -105,6 +106,29 @@ def 분석하고_출력하기(남김, 설정):
         print("전체 평균: 분석할 행이 없습니다")
 
 
+def 내보내기(남김, 경로):
+    """분류별 합계 · 건수 · 최댓값 · 평균을 CSV 파일로 저장한다.
+
+    엑셀에서 바로 열어도 한글이 깨지지 않도록 utf-8-sig 로 쓴다.
+    저장한 행 수(분류 개수)를 돌려준다.
+    """
+    합계 = 분류별_집계(남김, "합계")
+    건수 = 분류별_집계(남김, "건수")
+    최대 = 분류별_집계(남김, "최댓값")
+
+    폴더 = os.path.dirname(경로)
+    if 폴더:
+        os.makedirs(폴더, exist_ok=True)
+
+    with open(경로, "w", encoding="utf-8-sig", newline="") as f:
+        쓰개 = csv.writer(f)
+        쓰개.writerow(["분류", "합계", "건수", "최댓값", "평균"])
+        for 분류 in sorted(합계, key=lambda k: -합계[k]):
+            쓰개.writerow([분류, 합계[분류], 건수[분류], 최대[분류],
+                          "%.1f" % (합계[분류] / 건수[분류])])
+    return len(합계)
+
+
 def main():
     설정 = config.설정()
     print("=== %s 분석 ===" % 설정["이름"])
@@ -119,6 +143,11 @@ def main():
         " · ".join("%s %d" % (k, v) for k, v in 버림.items())))
 
     분석하고_출력하기(남김, 설정)
+
+    경로 = "output/%s_결과.csv" % 설정["이름"]
+    개수 = 내보내기(남김, 경로)
+    print()
+    print("결과 저장: %s (%d개 분류)" % (경로, 개수))
 
 
 if __name__ == "__main__":
