@@ -54,7 +54,7 @@ python main.py          # macOS · Linux 는 python3 main.py
 pytest -v
 ```
 
-테스트 12개. 무엇을 막는지는 `test_project.py` 의 함수 이름을 보세요.
+테스트 11개. 무엇을 막는지는 `test_project.py` 의 함수 이름을 보세요.
 
 | 테스트 | 막는 것 |
 |---|---|
